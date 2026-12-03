@@ -8,10 +8,10 @@
 
 <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="480.0" prefWidth="640.0" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1">
    <children>
-      <Label layoutX="176.0" layoutY="61.0" prefHeight="18.0" prefWidth="90.0" text="県の観光スポット" />
-      <Button fx:id="searchButton" layoutX="280.0" layoutY="56.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="54.0" text="検索" />
-      <TextArea fx:id="outputArea" layoutX="36.0" layoutY="119.0" prefHeight="313.0" prefWidth="392.0" />
-      <ComboBox fx:id="prefectureComboBox" layoutX="86.0" layoutY="56.0" prefHeight="26.0" prefWidth="90.0" />
-      <Button fx:id="clearButton" layoutX="376.0" layoutY="58.0" mnemonicParsing="false" text="クリア" />
+      <Label layoutX="296.0" layoutY="61.0" prefHeight="18.0" prefWidth="90.0" text="の観光スポット" />
+      <Button fx:id="searchButton" layoutX="473.0" layoutY="57.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="54.0" text="検索" />
+      <TextArea fx:id="outputArea" layoutX="19.0" layoutY="103.0" prefHeight="314.0" prefWidth="575.0" />
+      <ComboBox fx:id="prefectureComboBox" layoutX="205.0" layoutY="57.0" prefHeight="26.0" prefWidth="90.0" />
+      <Button fx:id="clearButton" layoutX="550.0" layoutY="56.0" mnemonicParsing="false" text="クリア" />
    </children>
 </AnchorPane>
