@@ -6,9 +6,11 @@ import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 
 public class MainController {
+    
     private static final String AI_MODEL = "gemini-2.5-flash-lite";
 
     private static final List<String> PREFECTURES = List.of(
@@ -31,8 +33,15 @@ public class MainController {
     @FXML
     private Button clearButton;
 
+     @FXML
+    private Button favoriteButton;
+
     @FXML
     private TextArea outputArea;
+   
+    @FXML
+    private ListView<String> favoriteListView;
+
 
     private GoogleAiGeminiChatModel gemini;
 
