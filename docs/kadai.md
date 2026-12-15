@@ -14,3 +14,5 @@ comboxで選択させることでAIに県以外のことを聞けなくした。
 <!-- case "北海道", "東京都", "京都府", "大阪府" -> prefecture;
         default -> prefecture.endsWith("県") ? prefecture : prefecture + "県";
     }; -->
+
+## 保存機能を追加したが複数検索した時に直近のものしか保存されないため選択して保存できない
