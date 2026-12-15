@@ -3,6 +3,8 @@ package com.example;
 import java.util.List;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -10,7 +12,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 
 public class MainController {
-    
+
     private static final String AI_MODEL = "gemini-2.5-flash-lite";
 
     private static final List<String> PREFECTURES = List.of(
@@ -33,17 +35,21 @@ public class MainController {
     @FXML
     private Button clearButton;
 
-     @FXML
+    @FXML
     private Button favoriteButton;
 
     @FXML
     private TextArea outputArea;
-   
+
     @FXML
     private ListView<String> favoriteListView;
 
-
+    private final ObservableList<String> favoriteItems = FXCollections.observableArrayList();
     private GoogleAiGeminiChatModel gemini;
+
+    private String lastSearchedPrefecture;
+    private String lastAiResponse;
+    private String lastAppendedFavorite;
 
     @FXML
     private void initialize() {
@@ -55,31 +61,75 @@ public class MainController {
         prefectureComboBox.getItems().addAll(PREFECTURES);
         prefectureComboBox.getSelectionModel().selectFirst();
 
+        favoriteListView.setItems(favoriteItems);
+
+        // 選択したお気に入りを直前までの履歴を残したまま追記表示
+        favoriteListView.getSelectionModel().selectedItemProperty().addListener((_, _, selectedItem) -> {
+            if (selectedItem != null && !selectedItem.isBlank()) {
+                if (!selectedItem.equals(lastAppendedFavorite)) {
+                    appendToOutput("【選択したお気に入り】\n" + selectedItem);
+                    lastAppendedFavorite = selectedItem;
+                }
+            }
+        });
+
         searchButton.setOnAction(_ -> {
             String selected = prefectureComboBox.getValue();
             if (selected == null || selected.isBlank()) {
                 return;
             }
 
-            String line = formatTourismLabel(selected);
-            if (!outputArea.getText().isEmpty()) {
-                outputArea.appendText("\n");
-            }
-            outputArea.appendText(line);
+            String regionName = normalizeRegionName(selected);
+            String label = regionName + "の観光スポット";
 
-            String prompt = line + "1件について、「場所」と「おすすめ理由」を、1行ずつの文章で返して。";
-            String aiText = gemini.chat(UserMessage.from(prompt)).aiMessage().text();
-            outputArea.appendText("\n" + aiText);
+            appendToOutput(label);
+
+            String prompt = label + "1件について、「場所」と「おすすめ理由」を、1行ずつの文章で返して。";
+            String aiText = gemini.chat(UserMessage.from(prompt)).aiMessage().text().trim();
+            appendToOutput(aiText);
+
+            lastSearchedPrefecture = regionName;
+            lastAiResponse = aiText;
+            lastAppendedFavorite = null;
         });
 
-        clearButton.setOnAction(_ -> outputArea.clear());
+        clearButton.setOnAction(_ -> {
+            outputArea.clear();
+            lastAppendedFavorite = null;
+        });
+
+        favoriteButton.setOnAction(_ -> handleAddFavorite());
     }
 
-    private String formatTourismLabel(String prefecture) {
-        String regionName = switch (prefecture) {
+    private void appendToOutput(String text) {
+        if (!outputArea.getText().isEmpty()) {
+            outputArea.appendText("\n");
+        }
+        outputArea.appendText(
+            text);
+    }
+
+    private void handleAddFavorite() {
+        if (lastSearchedPrefecture == null || lastAiResponse == null || lastAiResponse.isBlank()) {
+            return;
+        }
+
+        String summary = formatFavoriteEntry(lastSearchedPrefecture, lastAiResponse);
+        if (!favoriteItems.contains(summary)) {
+            favoriteItems.add(summary);
+            favoriteListView.getSelectionModel().select(summary);
+        }
+    }
+
+    private String formatFavoriteEntry(String prefecture, String aiText) {
+        String singleLineReason = aiText.replaceAll("\\R+", " / ").trim();
+        return "[" + prefecture + "] " + singleLineReason;
+    }
+
+    private String normalizeRegionName(String prefecture) {
+        return switch (prefecture) {
             case "北海道", "東京都", "京都府", "大阪府" -> prefecture;
             default -> prefecture.endsWith("県") ? prefecture : prefecture + "県";
         };
-        return regionName + "の観光スポット";
     }
 }
